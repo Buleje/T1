@@ -1,6 +1,21 @@
 let uiInitialized = false;
 let currentUser = null;
 
+const AUTH_ROLE_KEY = "app-auth-role";
+const AUTH_PROFILE_KEY = "app-auth-profile";
+const AUTH_EDIT_KEY = "app-editable-content";
+const ADMIN_EMAIL = "aatanaciopinas@gmail.com";
+const ADMIN_NAME = "Allison Atanacio piñas";
+const ADMIN_PASSWORD = "123456789";
+const WELCOME_FLAG_KEY = "app-welcome-shown-role";
+
+const clearAuthState = () => {
+  localStorage.removeItem(AUTH_ROLE_KEY);
+  localStorage.removeItem(AUTH_PROFILE_KEY);
+  localStorage.removeItem(AUTH_EDIT_KEY);
+  sessionStorage.removeItem(WELCOME_FLAG_KEY);
+};
+
 const THEME_KEY = "preferred-theme";
 
 // Muestra en pantalla los errores de consola para depurar sin abrir devtools.
@@ -107,6 +122,241 @@ applyTheme(getPreferredTheme());
 document.addEventListener("DOMContentLoaded", initErrorConsole);
 window.addEventListener("nav:loaded", initErrorConsole);
 
+const loadAuthState = () => {
+  const role = localStorage.getItem(AUTH_ROLE_KEY) || "";
+  const profile = localStorage.getItem(AUTH_PROFILE_KEY);
+  let parsed = null;
+  try {
+    parsed = profile ? JSON.parse(profile) : null;
+  } catch (e) {
+    parsed = null;
+  }
+  return { role, profile: parsed };
+};
+
+const saveAuthState = (role, profile = null) => {
+  localStorage.setItem(AUTH_ROLE_KEY, role);
+  if (profile) localStorage.setItem(AUTH_PROFILE_KEY, JSON.stringify(profile));
+  else localStorage.removeItem(AUTH_PROFILE_KEY);
+};
+
+const ensureProfileChip = () => {
+  const root = document.querySelector("[data-profile-chip]");
+  if (!root) return null;
+  const btn = root.querySelector(".profile-chip__btn");
+  const menu = root.querySelector(".profile-chip__menu");
+  const switchBtn = root.querySelector("[data-profile-switch]");
+  return { root, btn, menu, switchBtn };
+};
+
+const renderProfileChip = (role, profile) => {
+  const chip = document.querySelector("[data-profile-chip]");
+  if (!chip) return;
+  const initialEl = chip.querySelector("[data-profile-initial]");
+  const nameEl = chip.querySelector("[data-profile-name]");
+  const roleEl = chip.querySelector("[data-profile-role]");
+  const emailEl = chip.querySelector("[data-profile-email]");
+  const methodEl = chip.querySelector("[data-profile-method]");
+
+  const isAdmin = role === "admin";
+  const isGuest = role === "guest" || !role;
+  const displayName = profile?.name || (isGuest ? "Invitado" : "Usuario");
+  const displayEmail = profile?.email || (isGuest ? "—" : "Sin correo");
+  const method = isAdmin
+    ? "Administrador"
+    : profile?.email
+    ? "Registrado"
+    : "Invitado";
+  const roleLabel = isAdmin
+    ? "Administrador"
+    : isGuest
+    ? "Invitado"
+    : "Usuario";
+  const initials =
+    displayName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join("")
+      .toUpperCase() || "?";
+
+  if (initialEl) initialEl.textContent = initials;
+  if (nameEl) nameEl.textContent = displayName;
+  if (roleEl) roleEl.textContent = roleLabel;
+  if (emailEl) emailEl.textContent = displayEmail;
+  if (methodEl) methodEl.textContent = method;
+};
+
+const applyRoleUI = (role) => {
+  document.body.dataset.role = role || "guest";
+  document.body.classList.toggle("admin-mode", role === "admin");
+};
+
+const ensureEditableContent = () => {
+  if (!document.body.classList.contains("admin-mode")) return;
+  const editableSelectors = [
+    "#hero h1",
+    "#hero .hero__subtitle",
+    "#hero .hero__trust",
+  ];
+  const stored = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_EDIT_KEY) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  })();
+
+  editableSelectors.forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.dataset.editable = "true";
+    if (stored[sel]) el.innerHTML = stored[sel];
+  });
+
+  const toggleEdit = (active) => {
+    editableSelectors.forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      el.contentEditable = active ? "true" : "false";
+      el.classList.toggle("is-editing", active);
+      if (!active) {
+        stored[sel] = el.innerHTML;
+        localStorage.setItem(AUTH_EDIT_KEY, JSON.stringify(stored));
+      }
+    });
+  };
+
+  return { toggleEdit };
+};
+
+const ensureAdminPanel = () => {
+  const panelId = "adminPanel";
+  let panel = document.getElementById(panelId);
+  if (panel) return panel;
+  panel = document.createElement("div");
+  panel.id = panelId;
+  panel.className = "admin-panel";
+  panel.innerHTML = `
+    <div class="admin-panel__role" data-admin-role>Admin</div>
+    <div class="admin-panel__actions">
+      <button type="button" data-admin-edit>Editar</button>
+      <button type="button" data-admin-logout>Salir</button>
+    </div>
+  `;
+  document.body.appendChild(panel);
+  return panel;
+};
+
+const ensureAuthGate = () => {
+  const existing = document.getElementById("authGate");
+  if (existing) return existing;
+
+  const gate = document.createElement("section");
+  gate.id = "authGate";
+  gate.className = "auth-gate";
+  gate.innerHTML = `
+    <div class="auth-gate__overlay"></div>
+    <div class="auth-gate__dialog" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+      <h2 id="authGateTitle">Bienvenido</h2>
+      <p class="auth-gate__subtitle">Elige cómo deseas entrar</p>
+      <form class="auth-gate__form" data-auth-register>
+        <label>Nombre <input name="name" required placeholder="Tu nombre" /></label>
+        <label>Correo <input name="email" type="email" required placeholder="tu@correo.com" /></label>
+        <button type="submit" class="btn solid">Registrarme</button>
+      </form>
+      <div class="auth-gate__actions">
+        <button type="button" data-auth-guest class="btn ghost">Entrar como invitado</button>
+        <button type="button" data-auth-admin class="btn outline">Entrar como administrador</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(gate);
+  return gate;
+};
+
+const ensureAdminModal = () => {
+  let modal = document.getElementById("adminModal");
+  if (modal) return modal;
+  modal = document.createElement("section");
+  modal.id = "adminModal";
+  modal.className = "admin-modal";
+  modal.setAttribute("aria-hidden", "true");
+  modal.innerHTML = `
+    <div class="admin-modal__backdrop" data-admin-close></div>
+    <div class="admin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <header class="admin-modal__header">
+        <div>
+          <p class="admin-modal__eyebrow">Acceso privado</p>
+          <h3 id="adminModalTitle">Entrar como administrador</h3>
+        </div>
+        <button type="button" class="admin-modal__close" data-admin-close aria-label="Cerrar">✕</button>
+      </header>
+      <form class="admin-modal__form" data-admin-form>
+        <label>Correo del administrador
+          <input name="email" type="email" required placeholder="correo@ejemplo.com" autocomplete="username" />
+        </label>
+        <label class="admin-modal__password">Contraseña
+          <div class="admin-modal__password-field">
+            <input name="password" type="password" required placeholder="Ingresa la clave" autocomplete="current-password" />
+            <button type="button" class="admin-modal__toggle" data-admin-toggle aria-pressed="false">Ver</button>
+          </div>
+        </label>
+        <div class="admin-modal__actions">
+          <button type="button" class="btn ghost" data-admin-close>Cancelar</button>
+          <button type="submit" class="btn solid">Entrar</button>
+        </div>
+      </form>
+      <p class="admin-modal__hint">Solo Allison puede acceder a esta sección.</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+};
+
+const ensureWelcomeModal = () => {
+  let modal = document.getElementById("welcomeModal");
+  if (modal) return modal;
+  modal = document.createElement("section");
+  modal.id = "welcomeModal";
+  modal.className = "welcome-modal";
+  modal.setAttribute("aria-hidden", "true");
+  modal.innerHTML = `
+    <div class="welcome-modal__backdrop" data-welcome-close></div>
+    <div class="welcome-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="welcome-modal__icon">👋</div>
+      <h3 id="welcomeTitle" class="welcome-modal__title">Bienvenido</h3>
+      <p class="welcome-modal__message" data-welcome-message>Disfruta tu visita.</p>
+      <button type="button" class="btn solid" data-welcome-close>Cerrar</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+};
+
+const shouldShowWelcome = (role) => {
+  const last = sessionStorage.getItem(WELCOME_FLAG_KEY);
+  return (role || "guest") !== (last || "");
+};
+
+const markWelcomeShown = (role) => {
+  sessionStorage.setItem(WELCOME_FLAG_KEY, role || "guest");
+};
+
+const ensureAuthResetButton = () => {
+  let btn = document.getElementById("authResetBtn");
+  if (btn) return btn;
+  btn = document.createElement("button");
+  btn.id = "authResetBtn";
+  btn.className = "auth-reset-btn";
+  btn.type = "button";
+  btn.title = "Cambiar usuario";
+  btn.textContent = "🔒";
+  document.body.appendChild(btn);
+  return btn;
+};
+
 const initUI = () => {
   const navToggle = document.querySelector(".nav-toggle");
   const navLinks = document.querySelector(".nav-links");
@@ -121,6 +371,18 @@ const initUI = () => {
   if (!navToggle || !navLinks) return;
   if (uiInitialized) return;
   uiInitialized = true;
+
+  const url = new URL(window.location.href);
+  const forceReset =
+    url.searchParams.get("resetAuth") === "1" || url.hash.includes("resetAuth");
+
+  if (forceReset) {
+    clearAuthState();
+  }
+
+  const { role, profile } = loadAuthState();
+  applyRoleUI(role || "guest");
+  renderProfileChip(role, profile);
 
   // Controla el menú hamburguesa en mobile
   navToggle.addEventListener("click", () => {
@@ -206,6 +468,192 @@ const initUI = () => {
   });
 
   fetchMe();
+
+  // Auth Gate interactions
+  const gate = ensureAuthGate();
+  const form = gate.querySelector("[data-auth-register]");
+  const guestBtn = gate.querySelector("[data-auth-guest]");
+  const adminBtn = gate.querySelector("[data-auth-admin]");
+  const hideGate = () => gate.classList.add("auth-gate--hidden");
+  const showGate = () => gate.classList.remove("auth-gate--hidden");
+  const profileChip = ensureProfileChip();
+  const closeProfileMenu = () => {
+    if (!profileChip?.menu || !profileChip?.btn) return;
+    profileChip.menu.hidden = true;
+    profileChip.btn.setAttribute("aria-expanded", "false");
+  };
+  closeProfileMenu();
+  const adminModal = ensureAdminModal();
+  const adminForm = adminModal.querySelector("[data-admin-form]");
+  const adminCloseButtons = adminModal.querySelectorAll("[data-admin-close]");
+  const adminPwdInput = adminModal.querySelector("input[name='password']");
+  const adminPwdToggle = adminModal.querySelector("[data-admin-toggle]");
+  const openAdminModal = () => {
+    adminModal.classList.add("admin-modal--open");
+    adminModal.setAttribute("aria-hidden", "false");
+    adminModal.querySelector("input[name='email']")?.focus();
+  };
+  const closeAdminModal = () => {
+    adminModal.classList.remove("admin-modal--open");
+    adminModal.setAttribute("aria-hidden", "true");
+    if (adminPwdInput) adminPwdInput.type = "password";
+    if (adminPwdToggle) {
+      adminPwdToggle.textContent = "Ver";
+      adminPwdToggle.setAttribute("aria-pressed", "false");
+    }
+  };
+  adminCloseButtons.forEach((btn) =>
+    btn.addEventListener("click", closeAdminModal)
+  );
+  adminModal.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAdminModal();
+  });
+  adminPwdToggle?.addEventListener("click", () => {
+    if (!adminPwdInput) return;
+    const show = adminPwdInput.type === "password";
+    adminPwdInput.type = show ? "text" : "password";
+    adminPwdToggle.textContent = show ? "Ocultar" : "Ver";
+    adminPwdToggle.setAttribute("aria-pressed", show ? "true" : "false");
+  });
+
+  const welcomeModal = ensureWelcomeModal();
+  const welcomeMessageEl = welcomeModal.querySelector("[data-welcome-message]");
+  const welcomeCloseBtns = welcomeModal.querySelectorAll(
+    "[data-welcome-close]"
+  );
+  const openWelcome = (role, profileData) => {
+    if (!shouldShowWelcome(role)) return;
+    const isAdmin = role === "admin";
+    const isGuest = role === "guest" || !role;
+    const name =
+      profileData?.name || (isGuest ? "Invitado" : "Usuario registrado");
+    const message = isAdmin
+      ? `Bienvenido ${ADMIN_NAME}`
+      : isGuest
+      ? "Bienvenido, explora libremente como invitado."
+      : `Bienvenido ${name}`;
+    if (welcomeMessageEl) welcomeMessageEl.textContent = message;
+    welcomeModal.classList.add("welcome-modal--open");
+    welcomeModal.setAttribute("aria-hidden", "false");
+    markWelcomeShown(role);
+  };
+  const closeWelcome = () => {
+    welcomeModal.classList.remove("welcome-modal--open");
+    welcomeModal.setAttribute("aria-hidden", "true");
+  };
+  welcomeCloseBtns.forEach((btn) =>
+    btn.addEventListener("click", closeWelcome)
+  );
+  welcomeModal.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeWelcome();
+  });
+
+  const startRole = (nextRole, profile) => {
+    saveAuthState(nextRole, profile || null);
+    applyRoleUI(nextRole);
+    renderProfileChip(nextRole, profile || null);
+    if (nextRole === "admin") {
+      const panel = ensureAdminPanel();
+      const editor = ensureEditableContent();
+      const editBtn = panel.querySelector("[data-admin-edit]");
+      const logoutBtn = panel.querySelector("[data-admin-logout]");
+      let editing = false;
+
+      editBtn.onclick = () => {
+        editing = !editing;
+        editor?.toggleEdit(editing);
+        editBtn.textContent = editing ? "Guardar" : "Editar";
+      };
+
+      logoutBtn.onclick = () => {
+        clearAuthState();
+        applyRoleUI("guest");
+        renderProfileChip("guest", null);
+        panel.remove();
+        window.location.reload();
+      };
+    }
+    hideGate();
+    openWelcome(nextRole, profile || null);
+  };
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const name = (data.get("name") || "").toString().trim();
+    const email = (data.get("email") || "").toString().trim();
+    if (!name || !email) return;
+    startRole("user", { name, email });
+  });
+
+  guestBtn?.addEventListener("click", () => startRole("guest"));
+
+  adminBtn?.addEventListener("click", () => {
+    openAdminModal();
+  });
+
+  adminForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(adminForm);
+    const email = (data.get("email") || "").toString().trim().toLowerCase();
+    const password = (data.get("password") || "").toString();
+    const isValidEmail = email === ADMIN_EMAIL.toLowerCase();
+    const isValidPassword = password === ADMIN_PASSWORD;
+    if (isValidEmail && isValidPassword) {
+      closeAdminModal();
+      startRole("admin", { name: ADMIN_NAME, email: ADMIN_EMAIL });
+      alert(`Bienvenido ${ADMIN_NAME}`);
+    } else {
+      alert("Correo o contraseña incorrectos");
+    }
+  });
+
+  const resetBtn = ensureAuthResetButton();
+  resetBtn.onclick = () => {
+    clearAuthState();
+    applyRoleUI("guest");
+    renderProfileChip("guest", null);
+    document.querySelector("#adminPanel")?.remove();
+    showGate();
+  };
+
+  if (profileChip?.btn) {
+    profileChip.btn.addEventListener("click", () => {
+      if (!profileChip.menu) return;
+      const expanded = profileChip.btn.getAttribute("aria-expanded") === "true";
+      const next = !expanded;
+      profileChip.btn.setAttribute("aria-expanded", String(next));
+      profileChip.menu.hidden = !next;
+    });
+  }
+
+  if (profileChip?.switchBtn) {
+    profileChip.switchBtn.addEventListener("click", () => {
+      clearAuthState();
+      applyRoleUI("guest");
+      renderProfileChip("guest", null);
+      document.querySelector("#adminPanel")?.remove();
+      closeProfileMenu();
+      showGate();
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!profileChip?.root) return;
+    if (profileChip.root.contains(e.target)) return;
+    closeProfileMenu();
+  });
+
+  if (!role || forceReset) {
+    showGate();
+  } else {
+    hideGate();
+    if (role === "admin") {
+      ensureAdminPanel();
+      ensureEditableContent();
+    }
+    openWelcome(role, profile);
+  }
 };
 document.addEventListener("DOMContentLoaded", initUI);
 window.addEventListener("nav:loaded", initUI);

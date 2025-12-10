@@ -60,7 +60,103 @@ function initStoryPage() {
   const favoriteStories = loadSet("favoriteStories");
   const tellStories = loadSet("tellStories");
   const offlineStories = loadSet("offlineStories");
+  const loadCoverImages = () => {
+    try {
+      return JSON.parse(localStorage.getItem("storyCoverImages") || "{}");
+    } catch (e) {
+      return {};
+    }
+  };
+  const saveCoverImages = (map) => {
+    localStorage.setItem("storyCoverImages", JSON.stringify(map));
+  };
+  const coverImages = loadCoverImages();
+  const assetCoverImages = {
+    "yompor-ror": "assets/images/leyendas/Oxapampa/Yompor Ror, creador del pueblo Yanesha.jpg",
+    "otorongo-sagrado": "assets/images/leyendas/Oxapampa/El Otorongo sagrado del Gran Pajonal.png",
+    "dama-yanachaga": "assets/images/leyendas/Oxapampa/La dama de Yánachaga.avif",
+    "duende-pozuzo": "assets/images/leyendas/Oxapampa/El duende de Pozuzo.jpg",
+    "rio-tigre-serpiente": "assets/images/leyendas/Oxapampa/El río Tigre y la serpiente madre.jpg",
+    "tunche-sombra": "assets/images/leyendas/Oxapampa/El Tunche de la sombra de Oxapampa.webp",
+  };
   const statsEl = document.querySelector("[data-story-stats]");
+
+  const ensureStoryModal = () => {
+    let modal = document.getElementById("storyReaderModal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "storyReaderModal";
+    modal.className = "reco-modal";
+    modal.setAttribute("aria-hidden", "true");
+    modal.innerHTML = `
+      <div class="reco-modal__backdrop" data-story-close></div>
+      <div class="reco-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="storyReaderTitle">
+        <button class="reco-modal__close" data-story-close aria-label="Cerrar">✕</button>
+        <div class="reco-modal__header">
+          <span class="pill pill--reco" id="storyReaderZone">—</span>
+          <span class="pill pill--reco" id="storyReaderTipo">—</span>
+          <span class="pill pill--reco" id="storyReaderAmbiente">—</span>
+        </div>
+        <div class="reco-modal__body">
+          <h3 class="reco-modal__title" id="storyReaderTitle">Historia</h3>
+          <p class="reco-modal__excerpt" id="storyReaderExcerpt"></p>
+          <div class="reco-modal__text" id="storyReaderBody"></div>
+          <div class="story-card__tags" id="storyReaderTags"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const closeBtns = modal.querySelectorAll("[data-story-close]");
+    const close = () => {
+      modal.classList.remove("reco-modal--open");
+      modal.setAttribute("aria-hidden", "true");
+    };
+    closeBtns.forEach((btn) => btn.addEventListener("click", close));
+    modal.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+    return modal;
+  };
+
+  const openStoryModal = (story) => {
+    if (!story) return;
+    const modal = ensureStoryModal();
+    const zone = modal.querySelector("#storyReaderZone");
+    const tipo = modal.querySelector("#storyReaderTipo");
+    const amb = modal.querySelector("#storyReaderAmbiente");
+    const title = modal.querySelector("#storyReaderTitle");
+    const excerpt = modal.querySelector("#storyReaderExcerpt");
+    const body = modal.querySelector("#storyReaderBody");
+    const tags = modal.querySelector("#storyReaderTags");
+
+    if (zone) zone.textContent = story.zona || "—";
+    if (tipo) tipo.textContent = capitalize(story.tipo || "");
+    if (amb) amb.textContent = story.ambiente || "—";
+    if (title) title.textContent = story.titulo || "Historia";
+    if (excerpt) excerpt.textContent = story.extracto || "";
+    if (body)
+      body.innerHTML = `${
+        story.cuerpo || ""
+      }<p class="story-card__lesson"><strong>Enseñanza:</strong> ${
+        story.ensenanza || ""
+      }</p>`;
+    if (tags) {
+      tags.innerHTML = (story.tags || [])
+        .map((t) => `<span class="pill pill--tag">#${t}</span>`)
+        .join("");
+    }
+
+    modal.classList.add("reco-modal--open");
+    modal.setAttribute("aria-hidden", "false");
+  };
+
+  const coverClassFor = (story) => {
+    if (story.ambiente === "Selva") return "story-card__cover--selva";
+    if (story.ambiente === "Andes") return "story-card__cover--andes";
+    return story.tipo === "mito"
+      ? "story-card__cover--mito"
+      : "story-card__cover--leyenda";
+  };
 
   const countWords = (text = "") => {
     const matches = text.trim().match(/\b\w+\b/g);
@@ -97,64 +193,84 @@ function initStoryPage() {
     const openAttr = index === 0 ? " open" : "";
     const readingMinutes = readingMinutesOf(story);
     const isRead = readStories.has(story.id);
+    const coverClass = coverClassFor(story);
+    const customCover = coverImages[story.id] || assetCoverImages[story.id];
+    const coverStyle = customCover
+      ? `style="background-image: url('${customCover}');"`
+      : "";
 
     return `
       <article class="story-card${isRead ? " is-read" : ""}" data-story-id="${
       story.id
     }">
-        <div class="story-card__meta">
-          <span class="pill pill--${story.tipo}">${capitalize(
+        <div class="story-card__cover ${coverClass}" ${coverStyle}>
+          <div class="story-card__cover-badges">
+            <span class="pill pill--${story.tipo}">${capitalize(
       story.tipo
     )}</span>
-          <span class="pill">${story.zona}</span>
-          <span class="pill">${story.ambiente}</span>
-          <span class="pill">${story.duracion}</span>
-          <span class="pill pill--audio">${audioText}</span>
-        </div>
-        <div class="story-card__meta story-card__meta--utility">
-          <span class="pill pill--time">⏱ ${readingMinutes} min</span>
-          <span class="pill pill--status" data-story-read-flag="${story.id}">${
-      isRead ? "Leída" : "Pendiente"
-    }</span>
-        </div>
-        <h3>${story.titulo}</h3>
-        <p class="story-card__excerpt">${story.extracto}</p>
-        <div class="story-card__actions">
-          <button class="story-action" data-action-read data-story-id="${
+            <span class="pill">${story.zona}</span>
+          </div>
+          <button class="story-card__upload" type="button" data-story-upload="${
             story.id
-          }">${isRead ? "Leída" : "Marcar como leída"}</button>
-          <button class="story-action story-action--ghost" data-action-share data-story-id="${
+          }" aria-label="Añadir imagen">📷</button>
+          <input type="file" accept="image/*" hidden data-story-upload-input="${
             story.id
-          }">Compartir</button>
-          <button class="story-action" data-action-fav data-story-id="${
+          }" />
+          <button class="story-card__menu" type="button" data-story-menu="${
             story.id
-          }">${
+          }" aria-expanded="false" aria-label="Opciones">
+            ⋯
+          </button>
+          <div class="story-card__menu-list" hidden data-story-menu-list="${
+            story.id
+          }">
+            <button class="story-menu__item" data-action-read data-story-id="${
+              story.id
+            }">${isRead ? "Leída" : "Marcar como leída"}</button>
+            <button class="story-menu__item" data-action-share data-story-id="${
+              story.id
+            }">Compartir</button>
+            <button class="story-menu__item" data-action-fav data-story-id="${
+              story.id
+            }">${
       favoriteStories.has(story.id) ? "Favorito" : "Añadir a favoritos"
     }</button>
-          <button class="story-action" data-action-tell data-story-id="${
-            story.id
-          }">${
+            <button class="story-menu__item" data-action-tell data-story-id="${
+              story.id
+            }">${
       tellStories.has(story.id)
         ? "En lista para contar"
         : "Añadir a 'Quiero contar'"
     }</button>
-          <button class="story-action story-action--ghost" data-action-offline data-story-id="${
-            story.id
-          }">${
+            <button class="story-menu__item" data-action-offline data-story-id="${
+              story.id
+            }">${
       offlineStories.has(story.id) ? "Offline listo" : "Guardar offline"
     }</button>
-          <button class="story-action story-action--ghost" data-action-pdf data-story-id="${
-            story.id
-          }">Exportar PDF</button>
+            <button class="story-menu__item" data-action-pdf data-story-id="${
+              story.id
+            }">Exportar PDF</button>
+            <button class="story-menu__item" data-action-open data-story-id="${
+              story.id
+            }">Leer historia</button>
+          </div>
         </div>
-        <details class="story-card__details"${openAttr}>
-          <summary>Leer historia completa</summary>
-          <p>${story.cuerpo}</p>
-          <p class="story-card__lesson"><strong>Enseñanza:</strong> ${
-            story.ensenanza
-          }</p>
+        <div class="story-card__body">
+          <div class="story-card__meta story-card__meta--utility">
+            <span class="pill pill--time">⏱ ${readingMinutes} min</span>
+            <span class="pill pill--status" data-story-read-flag="${
+              story.id
+            }">${isRead ? "Leída" : "Pendiente"}</span>
+            <span class="pill pill--audio">${audioText}</span>
+            <span class="pill">${story.ambiente}</span>
+          </div>
+          <h3>${story.titulo}</h3>
+          <p class="story-card__excerpt">${story.extracto}</p>
           <div class="story-card__tags">${tagBadges}</div>
-        </details>
+          <button class="story-action" data-action-open data-story-id="${
+            story.id
+          }">Leer historia completa</button>
+        </div>
       </article>
     `;
   };
@@ -283,6 +399,45 @@ function initStoryPage() {
         }
       });
     });
+
+    document.querySelectorAll("[data-action-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.storyId;
+        const story = byId[id];
+        if (!story) return;
+        openStoryModal(story);
+      });
+    });
+  };
+
+  const bindStoryUploads = () => {
+    const buttons = document.querySelectorAll("[data-story-upload]");
+    buttons.forEach((btn) => {
+      const id = btn.dataset.storyUpload;
+      const input = document.querySelector(
+        `[data-story-upload-input="${id}"]`
+      );
+      const cover = document.querySelector(`[data-story-id="${id}"] .story-card__cover`);
+      if (!input || !cover) return;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        input.click();
+      });
+      input.addEventListener("change", () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result;
+          if (typeof result === "string") {
+            cover.style.backgroundImage = `url('${result}')`;
+            coverImages[id] = result;
+            saveCoverImages(coverImages);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    });
   };
 
   const updateStoryUI = (id) => {
@@ -363,7 +518,59 @@ function initStoryPage() {
     if (emptyEl) emptyEl.hidden = true;
     listEl.innerHTML = filtered.map(renderStoryCard).join("");
     bindStoryActions(filtered);
+    bindStoryMenus();
+    bindStoryUploads();
     updateStats(filtered);
+  };
+
+  const bindStoryMenus = () => {
+    const buttons = Array.from(document.querySelectorAll("[data-story-menu]"));
+    const lists = Array.from(
+      document.querySelectorAll("[data-story-menu-list]")
+    );
+    const closeAll = () => {
+      buttons.forEach((btn) => btn.setAttribute("aria-expanded", "false"));
+      lists.forEach((menu) => (menu.hidden = true));
+    };
+
+    lists.forEach((menu) => {
+      menu.addEventListener("click", (event) => {
+        if (event.target.closest("button")) closeAll();
+      });
+    });
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const targetId = btn.dataset.storyMenu;
+        const menu = document.querySelector(
+          `[data-story-menu-list="${targetId}"]`
+        );
+        if (!menu) return;
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        closeAll();
+        if (!isOpen) {
+          btn.setAttribute("aria-expanded", "true");
+          menu.hidden = false;
+        }
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (buttons.some((btn) => btn.contains(e.target))) return;
+      if (lists.some((menu) => menu.contains(e.target))) return;
+      closeAll();
+    });
+
+    buttons.forEach((btn) => {
+      const targetId = btn.dataset.storyMenu;
+      const menu = document.querySelector(
+        `[data-story-menu-list="${targetId}"]`
+      );
+      if (!menu) return;
+      menu.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    });
   };
 
   renderTagOptions();

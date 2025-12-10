@@ -16,6 +16,28 @@
     >
       🌙 Oscuro
     </button>
+    <div class="nav-profile" data-profile-chip>
+      <button type="button" class="profile-chip__btn" aria-expanded="false">
+        <span class="profile-chip__avatar" data-profile-initial>? </span>
+        <span class="profile-chip__text">
+          <strong data-profile-name>Invitado</strong>
+          <small data-profile-role>Invitado</small>
+        </span>
+      </button>
+      <div class="profile-chip__menu" hidden>
+        <div class="profile-chip__row">
+          <span class="profile-chip__label">Correo</span>
+          <span data-profile-email>—</span>
+        </div>
+        <div class="profile-chip__row">
+          <span class="profile-chip__label">Modo</span>
+          <span data-profile-method>Invitado</span>
+        </div>
+        <button type="button" class="profile-chip__action" data-profile-switch>
+          Cambiar usuario
+        </button>
+      </div>
+    </div>
     <button class="nav-toggle" aria-label="Abrir menú">☰</button>
   </div>
 </header>
@@ -43,7 +65,12 @@
   </div>
 </div>
 
-<button class="guide-fab" type="button" data-guide-trigger aria-label="Abrir guía rápida">
+<button
+  class="guide-fab"
+  type="button"
+  data-guide-trigger
+  aria-label="Abrir guía rápida"
+>
   ❔
 </button>
 
