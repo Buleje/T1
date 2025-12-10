@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leyendas de Pasco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body class="page-stories" data-story-type="leyenda">
+    <div data-include-nav></div>
+
+    <main>
+      <section class="hero hero--page hero--leyendas">
+        <div class="hero__content">
+          <p class="hero__eyebrow">Leyendas vivas · Bosques, ríos y pueblos</p>
+          <h1>Leyendas que se siguen contando</h1>
+          <p class="hero__subtitle">
+            Historias de guardianes, sombras y promesas que viajan de fogata en
+            fogata en Pasco, Daniel A. Carrión y Oxapampa.
+          </p>
+          <div class="hero__actions">
+            <a class="btn solid" href="./mitos.html">Ver mitos</a>
+            <a class="btn outline" href="./index.html#colecciones"
+              >Ver colecciones</a
+            >
+            <button class="btn google" data-login-google>
+              Guardar mis leyendas
+            </button>
+          </div>
+          <p class="hero__trust">
+            Selección curada con respeto a las comunidades que mantienen viva la
+            voz oral.
+          </p>
+          <div class="creator-chip">
+            <span class="pill">Creado por Alexander &amp; Alison</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section stories-section">
+        <div class="section__header">
+          <h2>Leyendas de la región</h2>
+          <p data-story-count>Explora las leyendas disponibles</p>
+        </div>
+
+        <div class="stories-toolbar">
+          <label>
+            <span>Zona</span>
+            <select data-filter-zone>
+              <option value="">Todas</option>
+              <option value="Pasco">Pasco</option>
+              <option value="Daniel A. Carrión">Daniel A. Carrión</option>
+              <option value="Oxapampa">Oxapampa</option>
+            </select>
+          </label>
+          <label>
+            <span>Ambiente</span>
+            <select data-filter-ambiente>
+              <option value="">Todos</option>
+              <option value="Andes">Andes</option>
+              <option value="Selva">Selva</option>
+            </select>
+          </label>
+          <label>
+            <span>Tema</span>
+            <select data-filter-tema>
+              <option value="">Todos los temas</option>
+            </select>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" data-filter-audio />
+            <span>Solo con audio</span>
+          </label>
+        </div>
+
+        <div class="stories-stats" data-story-stats></div>
+
+        <div class="stories-notice">
+          <p>
+            Elige una leyenda, despliega el detalle y compártela en tu próxima
+            reunión o recorrido.
+          </p>
+        </div>
+
+        <div class="stories-empty" data-story-empty hidden>
+          No hay leyendas con esos filtros. Ajusta la zona o desmarca el filtro
+          de audio.
+        </div>
+
+        <div class="story-grid" data-story-list></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__brand">Mitos y Leyendas de Pasco</div>
+      <div class="footer__links">
+        <a href="./index.html#hero">Inicio</a>
+        <a href="./mitos.html">Mitos</a>
+        <a href="./leyendas.html">Leyendas</a>
+      </div>
+      <div class="footer__contact">
+        <p>Contacto: contacto@mitosypasco.pe</p>
+        <p>
+          Proyecto de recopilación y difusión de mitos y leyendas de Pasco,
+          Daniel A. Carrión y Oxapampa.
+        </p>
+      </div>
+    </footer>
+
+    <script src="./scripts/nav-loader.js"></script>
+    <script src="./scripts/spa-nav.js"></script>
+    <script src="./scripts/stories.js"></script>
+    <script src="./scripts/story-pages.js"></script>
+    <script src="./scripts/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mitos de Pasco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body class="page-stories" data-story-type="mito">
+    <div data-include-nav></div>
+
+    <main>
+      <section class="hero hero--page hero--mitos">
+        <div class="hero__content">
+          <p class="hero__eyebrow">Mitos protectores · Andes y Selva</p>
+          <h1>Mitos que resguardan los pasos por Pasco</h1>
+          <p class="hero__subtitle">
+            Relatos que nacen de guardianes, pactos y advertencias nocturnas.
+            Explora los mitos vivos de Pasco, Daniel A. Carrión y Oxapampa.
+          </p>
+          <div class="hero__actions">
+            <a class="btn solid" href="./leyendas.html">Ver leyendas</a>
+            <a class="btn outline" href="./index.html#mapa">Mapa cultural</a>
+            <button class="btn google" data-login-google>
+              Guardar mis mitos favoritos
+            </button>
+          </div>
+          <p class="hero__trust">
+            Historias recopiladas con respeto a las comunidades que las
+            comparten.
+          </p>
+          <div class="creator-chip">
+            <span class="pill">Creado por Alexander &amp; Alison</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section stories-section">
+        <div class="section__header">
+          <h2>Mitos que protegen la tierra</h2>
+          <p data-story-count>Explora los mitos disponibles</p>
+        </div>
+
+        <div class="stories-toolbar">
+          <label>
+            <span>Zona</span>
+            <select data-filter-zone>
+              <option value="">Todas</option>
+              <option value="Pasco">Pasco</option>
+              <option value="Daniel A. Carrión">Daniel A. Carrión</option>
+              <option value="Oxapampa">Oxapampa</option>
+            </select>
+          </label>
+          <label>
+            <span>Ambiente</span>
+            <select data-filter-ambiente>
+              <option value="">Todos</option>
+              <option value="Andes">Andes</option>
+              <option value="Selva">Selva</option>
+            </select>
+          </label>
+          <label>
+            <span>Tema</span>
+            <select data-filter-tema>
+              <option value="">Todos los temas</option>
+            </select>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" data-filter-audio />
+            <span>Solo con audio</span>
+          </label>
+        </div>
+
+        <div class="stories-stats" data-story-stats></div>
+
+        <div class="stories-notice">
+          <p>
+            Cada mito incluye un resumen breve y un detalle ampliado para que
+            puedas contarlo tal como se conserva en la comunidad.
+          </p>
+        </div>
+
+        <div class="stories-empty" data-story-empty hidden>
+          No hay mitos con esos filtros. Prueba otra zona o desmarca el filtro
+          de audio.
+        </div>
+
+        <div class="story-grid" data-story-list></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__brand">Mitos y Leyendas de Pasco</div>
+      <div class="footer__links">
+        <a href="./index.html#hero">Inicio</a>
+        <a href="./mitos.html">Mitos</a>
+        <a href="./leyendas.html">Leyendas</a>
+        <a href="./index.html#colecciones">Colecciones</a>
+        <a href="./index.html#mapa">Mapa cultural</a>
+      </div>
+      <div class="footer__contact">
+        <p>Contacto: contacto@mitosypasco.pe</p>
+        <p>
+          Proyecto de recopilación y difusión de mitos y leyendas de Pasco,
+          Daniel A. Carrión y Oxapampa.
+        </p>
+      </div>
+    </footer>
+
+    <script src="./scripts/nav-loader.js"></script>
+    <script src="./scripts/spa-nav.js"></script>
+    <script src="./scripts/stories.js"></script>
+    <script src="./scripts/story-pages.js"></script>
+    <script src="./scripts/main.js"></script>
+  </body>
+</html>

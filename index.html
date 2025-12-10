@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mitos y Leyendas de Pasco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div data-include-nav></div>
+
+    <main>
+      <section id="hero" class="hero">
+        <div class="hero__bg hero__bg--1" aria-hidden="true"></div>
+        <div class="hero__bg hero__bg--2" aria-hidden="true"></div>
+        <div class="hero__bg hero__bg--3" aria-hidden="true"></div>
+        <div class="hero__content">
+          <div class="hero__emblem">
+            <button class="hero__badge" type="button" data-emblem-trigger>
+              <img
+                src="./assets/images/logo julikio vera.png"
+                alt="Escudo Julio Vera Gutierrez"
+              />
+              <span class="hero__badge-overlay" aria-hidden="true"
+                >Abrir escudo</span
+              >
+            </button>
+            <div class="hero__creators">Creado por Alexander &amp; Alison</div>
+          </div>
+          <p class="hero__eyebrow">Pasco · Daniel Alcides Carrión · Oxapampa</p>
+          <h1>
+            Descubre los mitos y leyendas que guardan la memoria de Pasco,
+            Daniel Alcides Carrión y Oxapampa.
+          </h1>
+          <p class="hero__subtitle">
+            Relatos ancestrales, voces de los pueblos y tradiciones que se
+            resisten al olvido.
+          </p>
+          <div class="hero__actions">
+            <a class="btn solid" href="./leyendas.html">Explorar leyendas</a>
+            <a class="btn outline" href="./mitos.html">Ver mitos</a>
+          </div>
+          <p class="hero__trust">
+            Historias recopiladas con respeto a la tradición local.
+          </p>
+        </div>
+      </section>
+
+      <div class="emblem-modal" id="emblemModal" aria-hidden="true">
+        <div class="emblem-modal__backdrop" data-emblem-close></div>
+        <figure
+          class="emblem-modal__dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Escudo Julio Vera Gutierrez"
+          tabindex="-1"
+        >
+          <button
+            class="emblem-modal__close"
+            type="button"
+            aria-label="Cerrar"
+            data-emblem-close
+          >
+            ✕
+          </button>
+          <img
+            class="emblem-modal__image"
+            src="./assets/images/logo julikio vera.png"
+            alt="Escudo de Julio Vera Gutierrez en detalle"
+            loading="lazy"
+          />
+          <figcaption class="emblem-modal__caption">
+            Detalle del escudo con los símbolos principales del proyecto.
+          </figcaption>
+        </figure>
+      </div>
+
+      <section id="historias" class="section section--cards">
+        <div class="section__header">
+          <h2>Historias recomendadas</h2>
+          <p>Mitos y leyendas que resumen la esencia de la región.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <div class="card__badge">Mito andino</div>
+            <div class="card__image" aria-hidden="true"></div>
+            <div class="card__body">
+              <h3>El guardián del nevado Huaguruncho</h3>
+              <p>
+                Un espíritu que protege a quienes respetan la montaña y castiga
+                la ambición.
+              </p>
+              <div class="card__meta">
+                <span>⏱ 5 min</span>
+                <span>🔊 Audio</span>
+                <span>📍 Pasco</span>
+              </div>
+              <button
+                class="button button--ghost"
+                data-reco-story="huaguruncho"
+              >
+                Leer historia
+              </button>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__badge">Leyenda de selva</div>
+            <div
+              class="card__image card__image--selva"
+              aria-hidden="true"
+            ></div>
+            <div class="card__body">
+              <h3>La dama de las cataratas Yánachaga</h3>
+              <p>
+                Una aparición que guía a los viajeros dignos hacia rutas seguras
+                en la selva.
+              </p>
+              <div class="card__meta">
+                <span>⏱ 7 min</span>
+                <span>🔊 Audio</span>
+                <span>📍 Oxapampa</span>
+              </div>
+              <button
+                class="button button--ghost"
+                data-reco-story="dama-yanachaga"
+              >
+                Leer historia
+              </button>
+            </div>
+          </article>
+          <article class="card card--sod" data-story-of-day>
+            <div class="card__badge">Historia del día</div>
+            <div class="card__body">
+              <h3 data-sod-title>Seleccionando historia...</h3>
+              <p class="card__meta">
+                <span data-sod-zone>—</span>
+                <span data-sod-ambiente>—</span>
+                <span data-sod-tiempo>—</span>
+              </p>
+              <p class="card__excerpt" data-sod-excerpt>
+                Espera un momento mientras encontramos una buena historia.
+              </p>
+              <div class="card__full" data-sod-body hidden></div>
+              <div class="card__actions-inline">
+                <button class="button" data-sod-read>Leer ahora</button>
+                <button class="button button--ghost" data-sod-share>
+                  Compartir
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <div class="reco-modal" id="recoModal" aria-hidden="true">
+        <div class="reco-modal__backdrop" data-reco-close></div>
+        <div
+          class="reco-modal__dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="recoModalTitle"
+        >
+          <button class="reco-modal__close" data-reco-close aria-label="Cerrar">
+            ✕
+          </button>
+          <div class="reco-modal__header">
+            <span class="pill pill--reco" id="recoModalZone">—</span>
+            <span class="pill pill--reco" id="recoModalTipo">—</span>
+            <span class="pill pill--reco" id="recoModalAmbiente">—</span>
+          </div>
+          <div class="reco-modal__body">
+            <h3 class="reco-modal__title" id="recoModalTitle">Historia</h3>
+            <p class="reco-modal__excerpt" id="recoModalExcerpt"></p>
+            <div class="reco-modal__text" id="recoModalBody"></div>
+          </div>
+          <div class="reco-modal__controls">
+            <div class="reco-progress" aria-hidden="true">
+              <div class="reco-progress__bar" id="recoModalProgress"></div>
+            </div>
+            <div class="reco-modal__nav">
+              <button class="button button--ghost" data-reco-prev>
+                Anterior
+              </button>
+              <button class="button" data-reco-next>Siguiente</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="cta-final" class="section section--cta">
+        <div class="cta">
+          <div>
+            <h2>Sigue explorando las historias de la región</h2>
+            <p>
+              Descubre más mitos y leyendas recopilados en nuestra colección
+              digital.
+            </p>
+          </div>
+          <div class="cta__actions">
+            <a class="btn solid" href="./leyendas.html"
+              >Ver todas las leyendas</a
+            >
+            <a class="btn ghost" href="./mitos.html">Explorar mitos</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./scripts/nav-loader.js"></script>
+    <script src="./scripts/spa-nav.js"></script>
+    <script src="./scripts/stories.js"></script>
+    <script src="./scripts/story-pages.js"></script>
+    <script src="./scripts/reco-modal.js"></script>
+    <script src="./scripts/main.js"></script>
+  </body>
+</html>

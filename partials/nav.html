@@ -1,0 +1,107 @@
+<header class="navbar">
+  <div class="nav-brand">
+    <span>Mitos y Leyendas Pasco</span>
+  </div>
+  <nav class="nav-links" aria-label="Navegación principal">
+    <a href="./index.html#hero">Inicio</a>
+    <a href="./mitos.html">Mitos</a>
+    <a href="./leyendas.html">Leyendas</a>
+  </nav>
+  <div class="nav-actions">
+    <button
+      class="btn ghost"
+      data-theme-toggle
+      aria-pressed="false"
+      aria-label="Cambiar tema"
+    >
+      🌙 Oscuro
+    </button>
+    <button class="nav-toggle" aria-label="Abrir menú">☰</button>
+  </div>
+</header>
+
+<div class="whatsapp-fab" data-wa-phone="51905775565">
+  <button
+    class="whatsapp-fab__button"
+    aria-expanded="false"
+    aria-controls="waFabMenu"
+    aria-label="Abrir chat de WhatsApp"
+  >
+    💬
+  </button>
+  <div class="whatsapp-fab__menu" id="waFabMenu" hidden>
+    <p class="whatsapp-fab__label">Enviar a Alexander &amp; Alison</p>
+    <button class="whatsapp-fab__item" data-wa-template="colaborar">
+      Quiero colaborar
+    </button>
+    <button class="whatsapp-fab__item" data-wa-template="sugerir">
+      Sugerir historia
+    </button>
+    <button class="whatsapp-fab__item" data-wa-template="soporte">
+      Soporte / acceso
+    </button>
+  </div>
+</div>
+
+<button class="guide-fab" type="button" data-guide-trigger aria-label="Abrir guía rápida">
+  ❔
+</button>
+
+<div class="guide-modal" id="guideModal" aria-hidden="true">
+  <div class="guide-modal__backdrop" data-guide-close></div>
+  <section
+    class="guide-modal__dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Guía rápida de pasos"
+    tabindex="-1"
+  >
+    <header class="guide-modal__header">
+      <div>
+        <p class="guide-modal__eyebrow">Recorrido en 4 pasos</p>
+        <h3 class="guide-modal__title">Cómo explorar mitos y leyendas</h3>
+      </div>
+      <button
+        class="guide-modal__close"
+        type="button"
+        aria-label="Cerrar guía"
+        data-guide-close
+      >
+        ✕
+      </button>
+    </header>
+    <ol class="guide-steps">
+      <li>
+        <div class="guide-step__title">Visita los mitos</div>
+        <p class="guide-step__desc">
+          Entra a la sección de mitos y usa los filtros para ver solo lo que
+          necesitas.
+        </p>
+        <a class="btn ghost" href="./mitos.html">Ir a mitos</a>
+      </li>
+      <li>
+        <div class="guide-step__title">Explora las leyendas</div>
+        <p class="guide-step__desc">
+          Cambia la zona a Pasco, Daniel A. Carrión u Oxapampa y revisa los
+          temas disponibles.
+        </p>
+        <a class="btn ghost" href="./leyendas.html">Ir a leyendas</a>
+      </li>
+      <li>
+        <div class="guide-step__title">Lee historias recomendadas</div>
+        <p class="guide-step__desc">
+          En la página de inicio, abre "Leer historia" para ver detalles y
+          enseñanzas destacadas.
+        </p>
+        <a class="btn ghost" href="./index.html#historias">Ver historias</a>
+      </li>
+      <li>
+        <div class="guide-step__title">Marca y comparte</div>
+        <p class="guide-step__desc">
+          Dentro de cada historia marca como leída, copia o comparte para
+          guardarla en tus recorridos.
+        </p>
+      </li>
+    </ol>
+  </section>
+</div>
